@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Metadata summary for a saved COCO AI conversation thread belonging to a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the conversation owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise conversation title (1 to 120 characters)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["CHAT", "STUDY", "CODING", "VOICE"],
+          "description": "Assistant mode used for this conversation."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Optional subject or language label (e.g. Maths, Python, General)."
+        },
+        "preview": {
+          "type": "string",
+          "description": "Short preview snippet of the latest message."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages stored in this conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "mode", "subject", "preview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "An individual user or model message within a conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "model"],
+          "description": "Message author role."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text body (1 to 16000 characters)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["CHAT", "STUDY", "CODING", "VOICE"],
+          "description": "Assistant mode active when this message was created."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "role", "text", "mode", "createdAt"]
+    },
+    "PlannerTask": {
+      "title": "PlannerTask",
+      "description": "A daily planner task and reminder owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the task owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Task headline (1 to 140 characters)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional extra details for the task."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["PERSONAL", "STUDY", "WORK", "WELLNESS"],
+          "description": "Task category."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"],
+          "description": "Task priority level."
+        },
+        "dueDateText": {
+          "type": "string",
+          "description": "Display date label such as Today, Tomorrow, or 2026-12-30."
+        },
+        "dueTimeText": {
+          "type": "string",
+          "description": "Display reminder time such as 09:30 AM."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is finished."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "notes", "category", "priority", "dueDateText", "dueTimeText", "completed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Saved conversation threads scoped strictly to the owning user."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a user's conversation thread."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/PlannerTask" },
+      "description": "Daily planner tasks and reminders scoped strictly to the owning user."
+    }
+  }
+}

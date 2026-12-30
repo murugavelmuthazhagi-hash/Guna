@@ -1,0 +1,6 @@
+{
+  "name": "COCO AI",
+  "description": "Your AI. Your World. An intelligent mobile assistant for chat, study, coding, voice, image creation, and daily planning.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
