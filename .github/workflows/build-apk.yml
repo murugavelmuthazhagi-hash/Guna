@@ -65,6 +65,33 @@ jobs:
             echo "Generated temporary debug.keystore."
           fi
 
+      - name: Prepare google-services.json
+        env:
+          SECRET_GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$SECRET_GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$SECRET_GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "Wrote app/google-services.json from GOOGLE_SERVICES_JSON secret."
+          elif [ -f app/google-services.json ]; then
+            echo "Found app/google-services.json in repository."
+          elif [ -f google-services.json ]; then
+            cp google-services.json app/google-services.json
+            echo "Copied root google-services.json to app/google-services.json."
+          else
+            echo "::error::Missing app/google-services.json. Copy app/google-services.json from AI Studio into the app/ folder of this repo, or add its contents as the GOOGLE_SERVICES_JSON GitHub Actions secret."
+            exit 1
+          fi
+
+          if ! grep -q '"com.aistudio.cocoai.mkrxqz"' app/google-services.json; then
+            echo "::error::app/google-services.json does not contain package name com.aistudio.cocoai.mkrxqz."
+            exit 1
+          fi
+
+          if ! grep -q '"client_type":[[:space:]]*3' app/google-services.json; then
+            echo "::error::app/google-services.json is missing a Web OAuth client (client_type: 3), which is required to generate default_web_client_id. Enable Google Sign-In in Firebase Auth (or use app/google-services.json from AI Studio) and re-download the file."
+            exit 1
+          fi
+
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug
 
